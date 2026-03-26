@@ -14,8 +14,13 @@ public class StudentController {
     private List<Student> students= new ArrayList<>();
 
     @GetMapping("/welcom")
-    public String welcom(@RequestParam String name) {
-        return "Welcome " + name;
+    public ResponseEntity<String> welcom(@RequestParam String name) {
+        if (name == null ||name.isBlank()) {
+            return ResponseEntity
+                    .badRequest()
+                    .body("Paramettre NOM requis. entree votre nom dans /welcom?name= Fredo. par exemple ");
+        }
+        return ResponseEntity.ok ( "Welcome " + name);
     }
 
     @PostMapping("/students")
