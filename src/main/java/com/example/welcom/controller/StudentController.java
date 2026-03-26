@@ -12,26 +12,26 @@ import java.util.stream.Collectors;
 
 @RestController
 public class StudentController {
-    private List<Student> students= new ArrayList<>();
+    private List<Student> students = new ArrayList<>();
 
     @GetMapping("/welcom")
     public ResponseEntity<String> welcom(@RequestParam String name) {
-        if (name == null ||name.isBlank()) {
+        if (name == null || name.isBlank()) {
             return ResponseEntity
                     .badRequest()
                     .body("Paramettre NOM requis. entree votre nom dans /welcom?name= Fredo. par exemple ");
         }
-        return ResponseEntity.ok ( "Welcome " + name);
+        return ResponseEntity.ok("Welcome " + name);
     }
 
     @PostMapping("/students")
     public ResponseEntity<List<Student>> addStudent(@RequestBody List<Student> newStudents) {
-        try{
+        try {
             students.addAll(newStudents);
             return ResponseEntity
                     .status(201)
                     .body(students);
-        }catch (Exception e){
+        } catch (Exception e) {
             return ResponseEntity
                     .status(500)
                     .build();
@@ -39,21 +39,26 @@ public class StudentController {
     }
 
     @GetMapping("/students")
-    public ResponseEntity<String> getStudents(
-            @RequestHeader(value = "Accept", defaultValue = "text/plain") String acceptHeader) {
-
-        if (acceptHeader.contains("text/plain")) {
-            // Format texte : un nom par ligne
-            String result = students.stream()
-                    .map(s -> s.getFirstName() + " " + s.getLastName())
-                    .collect(Collectors.joining("\n"));
-            return ResponseEntity.ok()
-                    .header("Content-Type", "text/plain")
-                    .body(result);
-        } else {
-            return ResponseEntity.status(415)
-                    .body("Format non supporté");
+    public ResponseEntity<List<Student>> getStudents(
+            @RequestHeader(value = "Accept", required = false) String acceptHeader) {
+        try {
+            if (acceptHeader == null || acceptHeader.isBlank()) {
+                return ResponseEntity
+                        .status(400)
+                        .build();
+            }
+            if (acceptHeader.contains("text/plain") || acceptHeader.contains("application/json")) {
+                return ResponseEntity
+                        .status(200)
+                        .body(students);
+            }
+            return ResponseEntity
+                    .status(501)
+                    .build();
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(500)
+                    .build();
         }
     }
-
 }
