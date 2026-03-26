@@ -2,6 +2,7 @@ package com.example.welcom.controller;
 
 
 import com.example.welcom.entity.Student;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,11 +25,17 @@ public class StudentController {
     }
 
     @PostMapping("/students")
-    public List<String> addStudent(@RequestBody List<Student> newStudents) {
-        students.addAll(newStudents);
-        return students.stream()
-                .map(s -> s.getFirstName() + " " + s.getLastName())
-                .collect(Collectors.toList());
+    public ResponseEntity<List<Student>> addStudent(@RequestBody List<Student> newStudents) {
+        try{
+            students.addAll(newStudents);
+            return ResponseEntity
+                    .status(201)
+                    .body(students);
+        }catch (Exception e){
+            return ResponseEntity
+                    .status(500)
+                    .build();
+        }
     }
 
     @GetMapping("/students")
