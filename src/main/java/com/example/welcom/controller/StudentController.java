@@ -1,25 +1,27 @@
 package com.example.welcom.controller;
 
-
 import com.example.welcom.entity.Student;
-import org.springframework.http.HttpStatus;
+import com.example.welcom.exception.BadRequestException;
+import com.example.welcom.service.StudentService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 public class StudentController {
-    private List<Student> students = new ArrayList<>();
+
+    private final StudentService service;
+
+    public StudentController(StudentService service) {
+        this.service = service;
+    }
 
     @GetMapping("/welcom")
     public ResponseEntity<String> welcom(@RequestParam String name) {
         if (name == null || name.isBlank()) {
-            return ResponseEntity
-                    .badRequest()
-                    .body("Paramettre NOM requis. entree votre nom dans /welcom?name= Fredo. par exemple ");
+            return ResponseEntity.badRequest()
+                    .body("Paramètre NOM requis.");
         }
         return ResponseEntity.ok("Welcome " + name);
     }
@@ -27,14 +29,12 @@ public class StudentController {
     @PostMapping("/students")
     public ResponseEntity<List<Student>> addStudent(@RequestBody List<Student> newStudents) {
         try {
-            students.addAll(newStudents);
-            return ResponseEntity
-                    .status(201)
-                    .body(students);
+            List<Student> result = service.addStudents(newStudents);
+            return ResponseEntity.status(201).body(result);
+        } catch (BadRequestException e) {
+            return ResponseEntity.status(400).build();
         } catch (Exception e) {
-            return ResponseEntity
-                    .status(500)
-                    .build();
+            return ResponseEntity.status(500).build();
         }
     }
 
@@ -43,22 +43,14 @@ public class StudentController {
             @RequestHeader(value = "Accept", required = false) String acceptHeader) {
         try {
             if (acceptHeader == null || acceptHeader.isBlank()) {
-                return ResponseEntity
-                        .status(400)
-                        .build();
+                return ResponseEntity.status(400).build();
             }
             if (acceptHeader.contains("text/plain") || acceptHeader.contains("application/json")) {
-                return ResponseEntity
-                        .status(200)
-                        .body(students);
+                return ResponseEntity.ok().body(service.getAllStudents());
             }
-            return ResponseEntity
-                    .status(501)
-                    .build();
+            return ResponseEntity.status(501).build();
         } catch (Exception e) {
-            return ResponseEntity
-                    .status(500)
-                    .build();
+            return ResponseEntity.status(500).build();
         }
     }
 }
